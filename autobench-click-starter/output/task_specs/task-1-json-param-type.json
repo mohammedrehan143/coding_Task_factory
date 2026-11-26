@@ -1,0 +1,60 @@
+{
+  "task_id": "task-1-json-param-type",
+  "title": "Add JSON parameter type for structured CLI arguments and options",
+  "subsystem": "types",
+  "behavior_axis": "type_conversion",
+  "problem_statement": "Modern CLI applications frequently receive structured configuration payloads as JSON objects, arrays, or references to JSON files. Click currently lacks a native JSON parameter type, forcing developers to accept raw strings and manually execute json.loads() with boilerplate error handling.",
+  "user_scenario": "A developer defines a command option: @click.option('--config', type=click.JSON) Users can provide inline JSON '--config {\"key\": 123}' or a file pointer '--config @settings.json'. The command callback receives the parsed Python object directly. If the JSON is invalid or the file is missing, Click prints a standard BadParameter error.",
+  "requirements": [
+    "Implement JSONParamType subclassing click.ParamType in src/click/types.py.",
+    "Export JSONParamType and singleton instance JSON in src/click/types.py and src/click/__init__.py.",
+    "Support parsing inline JSON strings into Python dicts, lists, or primitive types.",
+    "Support file references prefixed with '@' (e.g. '@path/to/file.json') by reading and parsing the file.",
+    "Raise click.BadParameter when invalid JSON syntax is encountered, reporting the syntax error.",
+    "Raise click.BadParameter when a referenced '@file' does not exist.",
+    "Pass through already-parsed Python dicts or lists without re-parsing.",
+    "Set the parameter type name to 'json'."
+  ],
+  "non_goals": [
+    "Do not implement JSON Schema validation in this task.",
+    "Do not support remote HTTP URLs for file references.",
+    "Do not modify existing parameter types (IntParamType, File, Path, etc.)."
+  ],
+  "acceptance_criteria": [
+    "click.JSON and click.types.JSONParamType are importable from click.",
+    "Options with type=click.JSON convert valid JSON strings to Python objects.",
+    "Options with type=click.JSON convert '@filepath' to Python objects.",
+    "Options with type=click.JSON exit with code 2 and BadParameter message on invalid JSON.",
+    "Existing Click parameter types and tests remain unaffected."
+  ],
+  "edge_cases": [
+    "Passing an empty string raises BadParameter.",
+    "Passing '@' alone with no filename raises BadParameter indicating file not found.",
+    "Passing already converted Python dict/list returns value unchanged.",
+    "Handling JSON booleans ('true'/'false') and null ('null' -> None)."
+  ],
+  "relevant_source_files": [
+    "src/click/types.py",
+    "src/click/__init__.py"
+  ],
+  "relevant_existing_tests": [
+    "tests/test_types.py"
+  ],
+  "fail_to_pass_tests": [
+    "tests/test_json_type.py::test_json_inline_object",
+    "tests/test_json_type.py::test_json_inline_array",
+    "tests/test_json_type.py::test_json_inline_primitives",
+    "tests/test_json_type.py::test_json_file_reference",
+    "tests/test_json_type.py::test_json_invalid_inline_syntax",
+    "tests/test_json_type.py::test_json_missing_file_reference",
+    "tests/test_json_type.py::test_json_passthrough_object"
+  ],
+  "pass_to_pass_tests": [
+    "tests/test_types.py::test_int_range",
+    "tests/test_types.py::test_float_range",
+    "tests/test_types.py::test_path",
+    "tests/test_types.py::test_choice"
+  ],
+  "novelty_evidence": "Click 8.5.1 src/click/types.py contains zero JSON parsing or JSON parameter type support.",
+  "difficulty": "medium"
+}

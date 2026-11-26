@@ -1,0 +1,96 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0b4e6ce 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        aliases: cabc.Iterable[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1077,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.aliases = list(aliases) if aliases else []
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1800,7 +1802,12 @@ class Group(Command):
+         info_dict.update(commands=commands, chain=self.chain)
+         return info_dict
+ 
+-    def add_command(self, cmd: Command, name: str | None = None) -> None:
++    def add_command(
++        self,
++        cmd: Command,
++        name: str | None = None,
++        aliases: cabc.Iterable[str] | None = None,
++    ) -> None:
+         """Registers another :class:`Command` with this group.  If the name
+         is not provided, the name of the command is used.
+         """
+@@ -1808,6 +1815,24 @@ class Group(Command):
+         if name is None:
+             raise TypeError("Command has no name.")
+         _check_nested_chain(self, name, cmd, register=True)
++        if not hasattr(self, "_aliases"):
++            self._aliases = {}
++        if name in self._aliases:
++            raise ValueError(f"Command name {name!r} conflicts with existing alias.")
++
++        all_aliases = list(aliases or [])
++        if getattr(cmd, "aliases", None):
++            for a in cmd.aliases:
++                if a not in all_aliases:
++                    all_aliases.append(a)
++
++        for a in all_aliases:
++            if a in self.commands and a != name:
++                raise ValueError(f"Alias {a!r} conflicts with existing command name.")
++            if a in self._aliases and self._aliases[a] != name:
++                raise ValueError(f"Alias {a!r} conflicts with existing alias.")
++            self._aliases[a] = name
++
+         self.commands[name] = cmd
+ 
+     @t.overload
+@@ -1960,7 +1985,13 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
+-        return self.commands.get(cmd_name)
++        cmd = self.commands.get(cmd_name)
++        if cmd is not None:
++            return cmd
++        canonical = getattr(self, "_aliases", {}).get(cmd_name)
++        if canonical is not None:
++            return self.commands.get(canonical)
++        return None
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+@@ -1997,7 +2028,11 @@ class Group(Command):
+             rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++                display_name = subcommand
++                aliases_for_cmd = [a for a, c in getattr(self, "_aliases", {}).items() if c == subcommand]
++                if aliases_for_cmd:
++                    display_name = f"{subcommand} ({', '.join(sorted(aliases_for_cmd))})"
++                rows.append((display_name, help))
+ 
+             if rows:
+                 with formatter.section(_("Commands")):
+@@ -2092,6 +2127,8 @@ class Group(Command):
+ 
+         # Get the command
+         cmd = self.get_command(ctx, cmd_name)
++        if cmd is not None and hasattr(self, "_aliases") and cmd_name in self._aliases:
++            cmd_name = self._aliases[cmd_name]
+ 
+         # If we can't find the command but there is a normalization
+         # function available, we try with that one.

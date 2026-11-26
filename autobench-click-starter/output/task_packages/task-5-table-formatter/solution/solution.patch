@@ -1,0 +1,95 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2eb7039 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -39,6 +39,7 @@ from .exceptions import NoSuchOption as NoSuchOption
+ from .exceptions import UsageError as UsageError
+ from .formatting import HelpFormatter as HelpFormatter
+ from .formatting import wrap_text as wrap_text
++from .formatting import format_table as format_table
+ from .globals import get_current_context as get_current_context
+ from .termui import clear as clear
+ from .termui import confirm as confirm
+@@ -51,6 +52,7 @@ from .termui import pause as pause
+ from .termui import progressbar as progressbar
+ from .termui import prompt as prompt
+ from .termui import secho as secho
++from .termui import echo_table as echo_table
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..45226ae 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -318,3 +318,49 @@ def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]:
+ 
+     rv.sort(key=lambda x: x[0])
+     return ", ".join(x[1] for x in rv), any_prefix_is_slash
++
++
++def format_table(
++    headers: cabc.Sequence[str],
++    rows: cabc.Sequence[cabc.Sequence[t.Any]],
++    max_column_width: int | None = None,
++    padding: int = 2,
++) -> str:
++    """Format tabular data into an aligned plain text table string."""
++    num_cols = len(headers)
++    string_rows: list[list[str]] = []
++    for r in rows:
++        row_cells = [str(cell if cell is not None else "") for cell in r]
++        if len(row_cells) < num_cols:
++            row_cells.extend([""] * (num_cols - len(row_cells)))
++        elif len(row_cells) > num_cols:
++            row_cells = row_cells[:num_cols]
++        string_rows.append(row_cells)
++
++    col_widths = [len(str(h)) for h in headers]
++    for r in string_rows:
++        for i, cell in enumerate(r):
++            col_widths[i] = max(col_widths[i], len(cell))
++
++    if max_column_width is not None and max_column_width > 3:
++        col_widths = [min(w, max_column_width) for w in col_widths]
++
++    def truncate_cell(val: str, width: int) -> str:
++        if len(val) > width:
++            return val[: width - 3] + "..."
++        return val
++
++    lines: list[str] = []
++    pad_str = " " * padding
++
++    hdr_cells = [truncate_cell(h, col_widths[i]).ljust(col_widths[i]) for i, h in enumerate(headers)]
++    lines.append(pad_str.join(hdr_cells))
++
++    divider_cells = ["-" * col_widths[i] for i in range(num_cols)]
++    lines.append(pad_str.join(divider_cells))
++
++    for r in string_rows:
++        row_cells = [truncate_cell(r[i], col_widths[i]).ljust(col_widths[i]) for i in range(num_cols)]
++        lines.append(pad_str.join(row_cells))
++
++    return chr(10).join(lines)
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..1f99078 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -1022,3 +1022,16 @@ def pause(info: str | None = None, err: bool = False) -> None:
+     finally:
+         if info:
+             echo(err=err)
++
++
++def echo_table(
++    headers: cabc.Sequence[str],
++    rows: cabc.Sequence[cabc.Sequence[t.Any]],
++    max_column_width: int | None = None,
++    padding: int = 2,
++    file: t.Any | None = None,
++) -> None:
++    """Print tabular data formatted with aligned columns."""
++    from .formatting import format_table
++    text = format_table(headers, rows, max_column_width=max_column_width, padding=padding)
++    echo(text, file=file)

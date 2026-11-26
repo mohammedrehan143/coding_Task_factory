@@ -1,0 +1,7 @@
+[
+  "tests/test_masked_prompt.py::test_prompt_with_mask_basic",
+  "tests/test_masked_prompt.py::test_prompt_with_mask_backspace_handling",
+  "tests/test_masked_prompt.py::test_prompt_with_mask_and_default_value",
+  "tests/test_masked_prompt.py::test_prompt_with_custom_mask_symbol",
+  "tests/test_masked_prompt.py::test_prompt_unmasked_behavior_preserved"
+]

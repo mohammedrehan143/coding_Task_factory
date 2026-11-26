@@ -1,0 +1,9 @@
+[
+  "tests/test_json_type.py::test_json_inline_object",
+  "tests/test_json_type.py::test_json_inline_array",
+  "tests/test_json_type.py::test_json_inline_primitives",
+  "tests/test_json_type.py::test_json_file_reference",
+  "tests/test_json_type.py::test_json_invalid_inline_syntax",
+  "tests/test_json_type.py::test_json_missing_file_reference",
+  "tests/test_json_type.py::test_json_passthrough_object"
+]

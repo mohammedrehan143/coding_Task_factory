@@ -1,0 +1,5 @@
+[
+  "tests/test_commands.py::test_simple_command",
+  "tests/test_commands.py::test_group",
+  "tests/test_commands.py::test_subcommand_dispatch"
+]

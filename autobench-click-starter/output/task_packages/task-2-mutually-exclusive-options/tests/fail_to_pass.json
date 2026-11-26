@@ -1,0 +1,7 @@
+[
+  "tests/test_mutually_exclusive.py::test_mutually_exclusive_conflict_raises",
+  "tests/test_mutually_exclusive.py::test_mutually_exclusive_single_option_success",
+  "tests/test_mutually_exclusive.py::test_mutually_exclusive_neither_provided_success",
+  "tests/test_mutually_exclusive.py::test_mutually_exclusive_with_defaults_no_false_positive",
+  "tests/test_mutually_exclusive.py::test_mutually_exclusive_triplet_conflict"
+]

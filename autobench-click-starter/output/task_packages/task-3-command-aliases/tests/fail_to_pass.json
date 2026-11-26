@@ -1,0 +1,7 @@
+[
+  "tests/test_command_aliases.py::test_invoke_command_via_alias",
+  "tests/test_command_aliases.py::test_invoke_command_via_multiple_aliases",
+  "tests/test_command_aliases.py::test_canonical_name_in_context",
+  "tests/test_command_aliases.py::test_aliases_rendered_in_group_help",
+  "tests/test_command_aliases.py::test_alias_collision_with_command_raises"
+]

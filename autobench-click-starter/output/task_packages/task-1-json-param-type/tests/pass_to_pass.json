@@ -1,0 +1,6 @@
+[
+  "tests/test_types.py::test_int_range",
+  "tests/test_types.py::test_float_range",
+  "tests/test_types.py::test_path",
+  "tests/test_types.py::test_choice"
+]

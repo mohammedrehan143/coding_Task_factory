@@ -1,0 +1,5 @@
+[
+  "tests/test_options.py::test_basic_options",
+  "tests/test_options.py::test_counting",
+  "tests/test_options.py::test_multiple_options"
+]

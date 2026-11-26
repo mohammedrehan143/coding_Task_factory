@@ -1,0 +1,40 @@
+{
+  "repository_name": "pallets/click",
+  "repository_url": "https://github.com/pallets/click.git",
+  "baseline_tag": "8.5.1",
+  "baseline_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "source_directory": "src/click",
+  "test_directory": "tests",
+  "python_version": ">=3.10",
+  "test_command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q"
+  ],
+  "install_commands": [
+    [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "flit_core>=3.11,<4",
+      "pytest"
+    ],
+    [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "--no-build-isolation",
+      "-e",
+      "."
+    ]
+  ],
+  "harbor_version_requirement": "0.25.*",
+  "task_count": 5,
+  "workspace_directory": "workspace",
+  "output_directory": "output",
+  "license": "BSD-3-Clause",
+  "baseline_status": "NOT_YET_EXECUTED"
+}

@@ -1,0 +1,8 @@
+[
+  "tests/test_table_formatting.py::test_format_table_basic",
+  "tests/test_table_formatting.py::test_format_table_variable_lengths",
+  "tests/test_table_formatting.py::test_format_table_max_width_truncation",
+  "tests/test_table_formatting.py::test_format_table_empty_rows",
+  "tests/test_table_formatting.py::test_format_table_type_coercion",
+  "tests/test_table_formatting.py::test_echo_table_output_stream"
+]

@@ -1,0 +1,4 @@
+[
+  "tests/test_formatting.py::test_help_formatting",
+  "tests/test_formatting.py::test_wrap_text"
+]

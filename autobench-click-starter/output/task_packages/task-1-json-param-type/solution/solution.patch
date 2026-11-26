@@ -1,0 +1,57 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..e486a1b 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -67,6 +67,8 @@ from .types import STRING as STRING
+ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
+ from .types import UUID as UUID
++from .types import JSON as JSON
++from .types import JSONParamType as JSONParamType
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..47159bf 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,39 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++
++
++class JSONParamType(ParamType):
++    name = "json"
++
++    def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> t.Any:
++        import json
++
++        if value is None or isinstance(value, (dict, list, int, float, bool)):
++            return value
++
++        if not isinstance(value, str):
++            return value
++
++        text = value.strip()
++        if text.startswith("@"):
++            filepath = text[1:]
++            if not filepath:
++                self.fail("Empty filename specified in '@' reference.", param, ctx)
++            try:
++                with open(filepath, "r", encoding="utf-8") as f:
++                    file_content = f.read()
++            except OSError as e:
++                self.fail(f"JSON file {filepath!r} not found or unreadable: {e}", param, ctx)
++            try:
++                return json.loads(file_content)
++            except Exception as e:
++                self.fail(f"Invalid JSON in {filepath}: {e}", param, ctx)
++
++        try:
++            return json.loads(text)
++        except Exception as e:
++            self.fail(f"Invalid JSON: {e}", param, ctx)
++
++
++JSON = JSONParamType()

@@ -1,0 +1,768 @@
+{
+  "title": "Automated Coding Task Factory \u2014 Click 8.5.1 Final Benchmark Report",
+  "baseline_details": {
+    "repository_name": "pallets/click",
+    "repository_url": "https://github.com/pallets/click.git",
+    "version_tag": "8.5.1",
+    "expected_commit_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "actual_commit_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "python_version": "3.13.3",
+    "dependency_installation_status": "success",
+    "test_command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "test_result": "passed",
+    "test_count": {
+      "passed": 2350,
+      "failed": 0,
+      "skipped": 108,
+      "xfailed": 1,
+      "xpassed": 0,
+      "deselected": 31000,
+      "total": 2459
+    },
+    "failure_details": [],
+    "timestamp": "2026-11-26T16:18:32.935091+00:00",
+    "passed": true,
+    "install_results": [
+      {
+        "command": [
+          "D:\\agy\\coding_Task_factory\\autobench-click-starter\\.venv\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "flit_core>=3.11,<4",
+          "pytest"
+        ],
+        "returncode": 0,
+        "duration_seconds": 1.069
+      },
+      {
+        "command": [
+          "D:\\agy\\coding_Task_factory\\autobench-click-starter\\.venv\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--no-build-isolation",
+          "-e",
+          "."
+        ],
+        "returncode": 0,
+        "duration_seconds": 2.382
+      }
+    ],
+    "test_result_details": {
+      "command": [
+        "D:\\agy\\coding_Task_factory\\autobench-click-starter\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "returncode": 0,
+      "duration_seconds": 7.285,
+      "stdout_summary": "............................. [ 87%]\n........................................................................ [ 90%]\n........................................................................ [ 93%]\n........................................................................ [ 96%]\n........................................................................ [ 99%]\n...........                                                              [100%]\n2350 passed, 108 skipped, 31000 deselected, 1 xfailed in 5.74s\n"
+    }
+  },
+  "repository_analysis_summary": {
+    "source_files_count": 17,
+    "test_files_count": 43,
+    "classes_count": 88,
+    "functions_count": 583,
+    "test_symbols_count": 588,
+    "extension_points": [
+      {
+        "subsystem": "types",
+        "base_class": "click.ParamType",
+        "description": "Custom parameter parsing and conversion via convert() and get_metavar()"
+      },
+      {
+        "subsystem": "options",
+        "base_class": "click.Option",
+        "description": "Custom option handling, mutual exclusivity, flag clustering, environment overrides"
+      },
+      {
+        "subsystem": "formatting",
+        "base_class": "click.HelpFormatter",
+        "description": "Help rendering, sections, table layouts, and custom epilogues/prologues"
+      },
+      {
+        "subsystem": "context",
+        "base_class": "click.Context",
+        "description": "Execution metadata, lifecycle teardown hooks (call_on_close), timing and profiling"
+      },
+      {
+        "subsystem": "termui",
+        "base_class": "click.termui",
+        "description": "Interactive prompting, masked input, confirmations, progress displays"
+      },
+      {
+        "subsystem": "commands",
+        "base_class": "click.Command / click.Group",
+        "description": "Command dispatch, aliases, subcommands, chaining, fallback invocation"
+      }
+    ]
+  },
+  "opportunities_count": 5,
+  "opportunities": [
+    {
+      "feature_name": "json_param_type",
+      "subsystem": "types",
+      "behavior_axis": "type_conversion",
+      "problem_statement": "CLI options and arguments often take structured configuration payloads (e.g. JSON payloads or @file.json references). Currently developers must accept strings and manually run json.loads in command callbacks.",
+      "user_scenario": "A developer defines @click.option('--config', type=click.JSON) to accept inline JSON or @config.json and receive a parsed Python dict directly in the callback with structured validation errors.",
+      "proposed_behavior": "Introduce JSONParamType (exposed as click.JSON and click.types.JSONParamType). Parses JSON strings or @filepath references into Python objects; raises click.BadParameter with syntax line/column error on invalid JSON.",
+      "expected_api_changes": [
+        "click.JSON: JSONParamType instance",
+        "click.types.JSONParamType: new ParamType subclass"
+      ],
+      "relevant_source_files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_types.py"
+      ],
+      "new_tests_required": [
+        "tests/test_json_type.py::test_json_valid_inline_object",
+        "tests/test_json_type.py::test_json_valid_inline_array",
+        "tests/test_json_type.py::test_json_from_file_reference",
+        "tests/test_json_type.py::test_json_invalid_syntax_error",
+        "tests/test_json_type.py::test_json_nonexistent_file_reference"
+      ],
+      "compatibility_considerations": "Pure addition to click.types and click namespace; no impact on existing types.",
+      "novelty_evidence": "Click 8.5.1 src/click/types.py contains no JSON parsing or JSON parameter type.",
+      "estimated_implementation_complexity": "Low-Medium"
+    },
+    {
+      "feature_name": "mutually_exclusive_options",
+      "subsystem": "options",
+      "behavior_axis": "option_validation",
+      "problem_statement": "CLI tools frequently have options that cannot be used together (e.g. --tcp vs --udp, --json vs --xml). Click currently provides no native mechanism, forcing boilerplate validation in every command callback.",
+      "user_scenario": "A developer specifies @click.option('--json', mutually_exclusive=['xml']) and @click.option('--xml', mutually_exclusive=['json']). If a user supplies both, Click raises BadOptionUsage automatically.",
+      "proposed_behavior": "Add mutually_exclusive parameter to click.Option and @click.option. During command parameter processing (handle_parse_result), verify if any mutually exclusive counterpart was also explicitly provided; raise BadOptionUsage with informative message.",
+      "expected_api_changes": [
+        "click.Option.__init__(..., mutually_exclusive: list[str] | None = None)",
+        "click.option(..., mutually_exclusive: list[str] | None = None)"
+      ],
+      "relevant_source_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_options.py"
+      ],
+      "new_tests_required": [
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_single_conflict",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_allowed_independent",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_multiple_conflicts",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_default_value_ignored"
+      ],
+      "compatibility_considerations": "mutually_exclusive defaults to None/empty; existing options behave identically.",
+      "novelty_evidence": "Click 8.5.1 core.py and parser.py contain zero mutual exclusivity enforcement for options.",
+      "estimated_implementation_complexity": "Medium"
+    },
+    {
+      "feature_name": "command_aliases",
+      "subsystem": "commands",
+      "behavior_axis": "command_routing",
+      "problem_statement": "Complex CLIs (git, kubectl, docker) rely on command aliases (e.g. 'st' for 'status', 'co' for 'checkout'). Click groups only resolve commands via exact dictionary lookup on self.commands.",
+      "user_scenario": "A developer defines @cli.command(aliases=['st', 'stat']) def status(): ... A user typing 'mycli st' or 'mycli status' executes the same command, with help displaying '(aliases: st, stat)'.",
+      "proposed_behavior": "Add aliases attribute to click.Command, @click.command, and Group.add_command. Group.get_command resolves any alias to the primary command and records the canonical name in ctx.invoked_subcommand. Group help renders aliases alongside command descriptions.",
+      "expected_api_changes": [
+        "click.Command.__init__(..., aliases: list[str] | None = None)",
+        "click.command(..., aliases: list[str] | None = None)",
+        "click.Group.add_command(cmd, name=None, aliases=None)"
+      ],
+      "relevant_source_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_commands.py"
+      ],
+      "new_tests_required": [
+        "tests/test_command_aliases.py::test_command_alias_execution",
+        "tests/test_command_aliases.py::test_command_multiple_aliases",
+        "tests/test_command_aliases.py::test_command_alias_in_help_text",
+        "tests/test_command_aliases.py::test_command_alias_duplicate_conflict"
+      ],
+      "compatibility_considerations": "aliases defaults to None; canonical command lookup and dispatch remain unchanged.",
+      "novelty_evidence": "Click 8.5.1 core.py has no alias lookup mechanism in Group.get_command or Command.",
+      "estimated_implementation_complexity": "Medium"
+    },
+    {
+      "feature_name": "masked_input_prompt",
+      "subsystem": "termui",
+      "behavior_axis": "terminal_interaction",
+      "problem_statement": "When prompt(hide_input=True) is used for passwords, standard getpass displays no characters at all, giving the user no visual feedback that keystrokes are registered.",
+      "user_scenario": "A security tool requests an API key with click.prompt('API Token', hide_input=True, mask='*'). As the user types, asterisks appear, backspace removes an asterisk, and Enter returns the plain text.",
+      "proposed_behavior": "Add mask parameter to click.prompt (and termui implementation). When mask is provided and stdin is a TTY, read characters raw and echo mask; on backspace erase character; on Enter return collected input.",
+      "expected_api_changes": [
+        "click.prompt(..., mask: str | None = None)"
+      ],
+      "relevant_source_files": [
+        "src/click/termui.py",
+        "src/click/_termui_impl.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_termui.py"
+      ],
+      "new_tests_required": [
+        "tests/test_masked_prompt.py::test_prompt_with_mask_character",
+        "tests/test_masked_prompt.py::test_prompt_mask_with_backspace",
+        "tests/test_masked_prompt.py::test_prompt_mask_non_tty_fallback"
+      ],
+      "compatibility_considerations": "mask defaults to None, preserving standard getpass behavior when omitted.",
+      "novelty_evidence": "Click 8.5.1 termui.py only has _mask_hidden_input for error messages; prompt() has no mask parameter.",
+      "estimated_implementation_complexity": "Medium"
+    },
+    {
+      "feature_name": "table_formatter",
+      "subsystem": "formatting",
+      "behavior_axis": "help_and_formatting",
+      "problem_statement": "CLI applications constantly need to format tabular data (lists of users, servers, jobs) with column alignment and headers, but Click only provides 2-column definition lists (write_dl).",
+      "user_scenario": "A developer formats data with click.format_table(headers=['ID', 'Name', 'Status'], rows=[['1', 'Alpha', 'Running'], ['2', 'Beta', 'Stopped']]) and outputs a clean ASCII table.",
+      "proposed_behavior": "Implement format_table in formatting.py and echo_table in termui.py. Computes maximum column widths, pads cells, adds header divider, handles optional column truncation, and produces clean tabular strings.",
+      "expected_api_changes": [
+        "click.formatting.format_table(headers, rows, max_width=None)",
+        "click.echo_table(headers, rows, file=None)"
+      ],
+      "relevant_source_files": [
+        "src/click/formatting.py",
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_formatting.py"
+      ],
+      "new_tests_required": [
+        "tests/test_table_formatting.py::test_table_simple_headers_and_rows",
+        "tests/test_table_formatting.py::test_table_variable_column_lengths",
+        "tests/test_table_formatting.py::test_table_empty_rows",
+        "tests/test_table_formatting.py::test_echo_table_to_stream"
+      ],
+      "compatibility_considerations": "Pure addition to formatting and termui; does not modify existing write_dl or wrap_text.",
+      "novelty_evidence": "Click 8.5.1 formatting.py only has measure_table for 2-element tuples in write_dl, with no multi-column table formatter.",
+      "estimated_implementation_complexity": "Low-Medium"
+    }
+  ],
+  "generated_tasks_count": 5,
+  "tasks": [
+    {
+      "task_id": "task-1-json-param-type",
+      "title": "Add JSON parameter type for structured CLI arguments and options",
+      "subsystem": "types",
+      "behavior_axis": "type_conversion",
+      "problem_statement": "Modern CLI applications frequently receive structured configuration payloads as JSON objects, arrays, or references to JSON files. Click currently lacks a native JSON parameter type, forcing developers to accept raw strings and manually execute json.loads() with boilerplate error handling.",
+      "user_scenario": "A developer defines a command option: @click.option('--config', type=click.JSON) Users can provide inline JSON '--config {\"key\": 123}' or a file pointer '--config @settings.json'. The command callback receives the parsed Python object directly. If the JSON is invalid or the file is missing, Click prints a standard BadParameter error.",
+      "requirements": [
+        "Implement JSONParamType subclassing click.ParamType in src/click/types.py.",
+        "Export JSONParamType and singleton instance JSON in src/click/types.py and src/click/__init__.py.",
+        "Support parsing inline JSON strings into Python dicts, lists, or primitive types.",
+        "Support file references prefixed with '@' (e.g. '@path/to/file.json') by reading and parsing the file.",
+        "Raise click.BadParameter when invalid JSON syntax is encountered, reporting the syntax error.",
+        "Raise click.BadParameter when a referenced '@file' does not exist.",
+        "Pass through already-parsed Python dicts or lists without re-parsing.",
+        "Set the parameter type name to 'json'."
+      ],
+      "non_goals": [
+        "Do not implement JSON Schema validation in this task.",
+        "Do not support remote HTTP URLs for file references.",
+        "Do not modify existing parameter types (IntParamType, File, Path, etc.)."
+      ],
+      "acceptance_criteria": [
+        "click.JSON and click.types.JSONParamType are importable from click.",
+        "Options with type=click.JSON convert valid JSON strings to Python objects.",
+        "Options with type=click.JSON convert '@filepath' to Python objects.",
+        "Options with type=click.JSON exit with code 2 and BadParameter message on invalid JSON.",
+        "Existing Click parameter types and tests remain unaffected."
+      ],
+      "edge_cases": [
+        "Passing an empty string raises BadParameter.",
+        "Passing '@' alone with no filename raises BadParameter indicating file not found.",
+        "Passing already converted Python dict/list returns value unchanged.",
+        "Handling JSON booleans ('true'/'false') and null ('null' -> None)."
+      ],
+      "relevant_source_files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_types.py"
+      ],
+      "fail_to_pass_tests": [
+        "tests/test_json_type.py::test_json_inline_object",
+        "tests/test_json_type.py::test_json_inline_array",
+        "tests/test_json_type.py::test_json_inline_primitives",
+        "tests/test_json_type.py::test_json_file_reference",
+        "tests/test_json_type.py::test_json_invalid_inline_syntax",
+        "tests/test_json_type.py::test_json_missing_file_reference",
+        "tests/test_json_type.py::test_json_passthrough_object"
+      ],
+      "pass_to_pass_tests": [
+        "tests/test_types.py::test_int_range",
+        "tests/test_types.py::test_float_range",
+        "tests/test_types.py::test_path",
+        "tests/test_types.py::test_choice"
+      ],
+      "novelty_evidence": "Click 8.5.1 src/click/types.py contains zero JSON parsing or JSON parameter type support.",
+      "difficulty": "medium"
+    },
+    {
+      "task_id": "task-2-mutually-exclusive-options",
+      "title": "Add mutually exclusive options validation constraint",
+      "subsystem": "options",
+      "behavior_axis": "option_validation",
+      "problem_statement": "In command-line tools, certain options cannot logically be used together (e.g., --verbose vs --quiet, --json vs --plain, --tcp vs --udp). Click currently offers no native declarative option mutual exclusivity, forcing developers to write repetitive manual conditional checks inside every command body.",
+      "user_scenario": "A developer writes: @click.option('--tcp', is_flag=True, mutually_exclusive=['udp']) and @click.option('--udp', is_flag=True, mutually_exclusive=['tcp']). When a user runs the CLI with both '--tcp --udp', Click automatically aborts with a clean BadOptionUsage error informing the user of the conflict.",
+      "requirements": [
+        "Add 'mutually_exclusive' parameter (list[str] | tuple[str, ...] | None) to click.Option.__init__.",
+        "Expose 'mutually_exclusive' parameter on the @click.option decorator.",
+        "In Option.handle_parse_result, if an option is provided by the user, verify whether any option listed in mutually_exclusive was also provided in opts.",
+        "Raise click.BadOptionUsage when two mutually exclusive options are supplied together.",
+        "The error message must clearly identify the conflicting options.",
+        "Default values for options must not trigger a mutual exclusivity conflict if the option was not explicitly passed on the CLI."
+      ],
+      "non_goals": [
+        "Do not implement complex boolean expression trees (e.g. (A and B) or C).",
+        "Do not modify how Arguments are parsed."
+      ],
+      "acceptance_criteria": [
+        "@click.option(..., mutually_exclusive=[...]) is supported without errors.",
+        "Specifying two mutually exclusive options on the CLI raises BadOptionUsage (exit code 2).",
+        "Specifying only one of the mutually exclusive options passes and executes the command.",
+        "Specifying neither option passes and executes the command.",
+        "Default option values do not trigger false conflicts.",
+        "All existing option tests pass without regressions."
+      ],
+      "edge_cases": [
+        "Option matching works whether referenced by parameter name ('tcp') or flag name ('--tcp').",
+        "Multiple options mutually exclusive in a group (e.g. A exclusive with B and C).",
+        "Multiple values with multiple=True."
+      ],
+      "relevant_source_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_options.py"
+      ],
+      "fail_to_pass_tests": [
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_conflict_raises",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_single_option_success",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_neither_provided_success",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_with_defaults_no_false_positive",
+        "tests/test_mutually_exclusive.py::test_mutually_exclusive_triplet_conflict"
+      ],
+      "pass_to_pass_tests": [
+        "tests/test_options.py::test_basic_options",
+        "tests/test_options.py::test_counting",
+        "tests/test_options.py::test_multiple_options"
+      ],
+      "novelty_evidence": "Click 8.5.1 core.py and parser.py contain zero mutual exclusivity enforcement for options.",
+      "difficulty": "medium"
+    },
+    {
+      "task_id": "task-3-command-aliases",
+      "title": "Add command aliases support for multi-command CLI groups",
+      "subsystem": "commands",
+      "behavior_axis": "command_routing",
+      "problem_statement": "Command-line tools (such as git, docker, and kubectl) commonly support short aliases for commands (e.g., 'st' for 'status', 'co' for 'checkout'). In Click 8.5.1, Group.get_command only checks self.commands by exact dictionary key, requiring custom Group subclasses to achieve aliasing.",
+      "user_scenario": "A developer creates a subcommand: @cli.command('status', aliases=['st', 'stat']) A user invoking 'mycli st' or 'mycli stat' executes the status command callback. In ctx.invoked_subcommand, the canonical name 'status' is stored. The group help listing displays the aliases next to the command.",
+      "requirements": [
+        "Add 'aliases' parameter (list[str] | tuple[str, ...] | None) to click.Command.__init__.",
+        "Expose 'aliases' parameter on @click.command and @click.group decorators.",
+        "Support 'aliases' parameter in Group.add_command(cmd, name=None, aliases=None).",
+        "In Group.get_command, resolve aliases to their canonical command.",
+        "Ensure ctx.invoked_subcommand holds the canonical command name when invoked via alias.",
+        "Display aliases in command help formatting: e.g. 'status (st, stat)'.",
+        "Raise ValueError if an alias collides with an existing canonical command name in the group."
+      ],
+      "non_goals": [
+        "Do not implement prefix fuzzy matching (e.g. 'sta' matching 'status') as part of this feature.",
+        "Do not modify single-command standalone execution."
+      ],
+      "acceptance_criteria": [
+        "Commands can be invoked by any of their registered aliases.",
+        "Invoking via alias sets ctx.invoked_subcommand to the canonical name.",
+        "Group --help displays aliases alongside command names.",
+        "Registering an alias that conflicts with an existing command raises ValueError.",
+        "All existing command routing and multi-command tests pass without regressions."
+      ],
+      "edge_cases": [
+        "Command with empty or None aliases list behaves normally.",
+        "Multiple aliases on a command (e.g. ['st', 'stat', 's']).",
+        "Nested command groups with aliased subcommands."
+      ],
+      "relevant_source_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_commands.py"
+      ],
+      "fail_to_pass_tests": [
+        "tests/test_command_aliases.py::test_invoke_command_via_alias",
+        "tests/test_command_aliases.py::test_invoke_command_via_multiple_aliases",
+        "tests/test_command_aliases.py::test_canonical_name_in_context",
+        "tests/test_command_aliases.py::test_aliases_rendered_in_group_help",
+        "tests/test_command_aliases.py::test_alias_collision_with_command_raises"
+      ],
+      "pass_to_pass_tests": [
+        "tests/test_commands.py::test_simple_command",
+        "tests/test_commands.py::test_group",
+        "tests/test_commands.py::test_subcommand_dispatch"
+      ],
+      "novelty_evidence": "Click 8.5.1 core.py Group and Command classes have no alias mapping or resolution.",
+      "difficulty": "medium"
+    },
+    {
+      "task_id": "task-4-masked-prompt",
+      "title": "Add visual mask character feedback for interactive password prompts",
+      "subsystem": "termui",
+      "behavior_axis": "terminal_interaction",
+      "problem_statement": "When using click.prompt(hide_input=True) for password entry, standard getpass completely suppresses terminal output. Users receive zero feedback that their keystrokes are registering, causing confusion and repeated typos in interactive CLIs.",
+      "user_scenario": "A security CLI asks for a token: token = click.prompt('Enter token', hide_input=True, mask='*') As the user types, each keypress prints '*', pressing backspace erases an asterisk, and pressing Enter submits the value.",
+      "requirements": [
+        "Add 'mask' parameter (str | None = None) to click.prompt in src/click/termui.py.",
+        "When hide_input=True and mask is provided (non-empty string):",
+        "If interactive and stdin is a TTY, read character-by-character and echo the mask string for each character typed.",
+        "Support backspace character deletion, removing the last entered character from buffer and terminal.",
+        "Support Enter (\\r or \\n) to finalize and return the plain text input string.",
+        "When run in non-interactive/CliRunner testing environments, collect input cleanly and return the string.",
+        "If mask is None, preserve existing standard hide_input behavior (getpass)."
+      ],
+      "non_goals": [
+        "Do not change non-hidden prompts (hide_input=False).",
+        "Do not alter prompt confirmation (confirm=True) logic other than passing mask."
+      ],
+      "acceptance_criteria": [
+        "click.prompt(..., hide_input=True, mask='*') accepts the mask parameter.",
+        "Typing characters returns the full entered string.",
+        "Backspace removes the previously entered character from the result.",
+        "Default values work with masked prompts.",
+        "Existing prompt and termui tests pass without regressions."
+      ],
+      "edge_cases": [
+        "mask='*' vs mask='\u2022'.",
+        "Pressing Enter immediately on an empty prompt returns default or raises prompt error.",
+        "Backspace on an empty buffer does not crash or underflow."
+      ],
+      "relevant_source_files": [
+        "src/click/termui.py",
+        "src/click/_termui_impl.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_termui.py"
+      ],
+      "fail_to_pass_tests": [
+        "tests/test_masked_prompt.py::test_prompt_with_mask_basic",
+        "tests/test_masked_prompt.py::test_prompt_with_mask_backspace_handling",
+        "tests/test_masked_prompt.py::test_prompt_with_mask_and_default_value",
+        "tests/test_masked_prompt.py::test_prompt_with_custom_mask_symbol",
+        "tests/test_masked_prompt.py::test_prompt_unmasked_behavior_preserved"
+      ],
+      "pass_to_pass_tests": [
+        "tests/test_termui.py::test_prompt",
+        "tests/test_termui.py::test_confirm"
+      ],
+      "novelty_evidence": "Click 8.5.1 termui.py prompt() has no mask parameter and only delegates hide_input to getpass.",
+      "difficulty": "medium"
+    },
+    {
+      "task_id": "task-5-table-formatter",
+      "title": "Add tabular data formatting utility for CLI output",
+      "subsystem": "formatting",
+      "behavior_axis": "help_and_formatting",
+      "problem_statement": "CLI applications frequently display tabular data such as lists of users, servers, or status items. Click currently only has a 2-column definition list formatter (write_dl in HelpFormatter), forcing developers to manually calculate column widths or add heavy third-party dependencies.",
+      "user_scenario": "A developer formats a query result: table = click.format_table(headers=['ID', 'Name', 'Status'], rows=[['1', 'Main API', 'UP'], ['2', 'Worker', 'DOWN']]) Click aligns column cells cleanly, inserts a header divider, and produces formatted text. click.echo_table(headers, rows) directly outputs the table.",
+      "requirements": [
+        "Implement format_table(headers: list[str], rows: list[list[Any]], max_column_width: int | None = None, padding: int = 2) in src/click/formatting.py.",
+        "Implement echo_table(headers: list[str], rows: list[list[Any]], max_column_width: int | None = None, padding: int = 2, file: Any | None = None) in src/click/termui.py.",
+        "Export format_table and echo_table in src/click/__init__.py and respective modules.",
+        "Automatically calculate optimal width for each column based on header and cell content.",
+        "Render a header row, followed by a dashed divider row ('-'), followed by aligned data rows.",
+        "Convert non-string cell values (numbers, booleans, None) to string cleanly.",
+        "If max_column_width is specified and a cell exceeds that width, truncate the cell and append '...'.",
+        "Handle empty rows list gracefully (rendering headers and divider only)."
+      ],
+      "non_goals": [
+        "Do not implement full database querying or sorting.",
+        "Do not require third-party libraries (tabulate, rich, etc.)."
+      ],
+      "acceptance_criteria": [
+        "format_table formats headers and rows into clean aligned columns.",
+        "Divider row separates headers from data rows.",
+        "Cells exceeding max_column_width are truncated with '...'.",
+        "echo_table outputs the formatted table to stdout or specified file stream.",
+        "Existing formatting and help output tests pass without regressions."
+      ],
+      "edge_cases": [
+        "Empty rows list: renders headers and divider only.",
+        "Different row lengths: pads shorter rows with empty cells.",
+        "Rows containing integer, float, and None values.",
+        "max_column_width smaller than column minimum padding."
+      ],
+      "relevant_source_files": [
+        "src/click/formatting.py",
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ],
+      "relevant_existing_tests": [
+        "tests/test_formatting.py"
+      ],
+      "fail_to_pass_tests": [
+        "tests/test_table_formatting.py::test_format_table_basic",
+        "tests/test_table_formatting.py::test_format_table_variable_lengths",
+        "tests/test_table_formatting.py::test_format_table_max_width_truncation",
+        "tests/test_table_formatting.py::test_format_table_empty_rows",
+        "tests/test_table_formatting.py::test_format_table_type_coercion",
+        "tests/test_table_formatting.py::test_echo_table_output_stream"
+      ],
+      "pass_to_pass_tests": [
+        "tests/test_formatting.py::test_help_formatting",
+        "tests/test_formatting.py::test_wrap_text"
+      ],
+      "novelty_evidence": "Click 8.5.1 formatting.py and termui.py contain no multi-column table formatter.",
+      "difficulty": "low-medium"
+    }
+  ],
+  "quality_scores": [
+    {
+      "task_id": "task-1-json-param-type",
+      "total_score": 1.0,
+      "final_acceptance_status": true,
+      "criterion_scores": {
+        "feature_novelty": 1.0,
+        "task_clarity": 1.0,
+        "task_completeness": 1.0,
+        "implementation_feasibility": 1.0,
+        "test_coverage": 1.0,
+        "test_determinism": 1.0,
+        "regression_safety": 1.0,
+        "task_independence": 1.0,
+        "behavioral_uniqueness": 1.0,
+        "security_compliance": 1.0
+      },
+      "rejection_reasons": []
+    },
+    {
+      "task_id": "task-2-mutually-exclusive-options",
+      "total_score": 1.0,
+      "final_acceptance_status": true,
+      "criterion_scores": {
+        "feature_novelty": 1.0,
+        "task_clarity": 1.0,
+        "task_completeness": 1.0,
+        "implementation_feasibility": 1.0,
+        "test_coverage": 1.0,
+        "test_determinism": 1.0,
+        "regression_safety": 1.0,
+        "task_independence": 1.0,
+        "behavioral_uniqueness": 1.0,
+        "security_compliance": 1.0
+      },
+      "rejection_reasons": []
+    },
+    {
+      "task_id": "task-3-command-aliases",
+      "total_score": 1.0,
+      "final_acceptance_status": true,
+      "criterion_scores": {
+        "feature_novelty": 1.0,
+        "task_clarity": 1.0,
+        "task_completeness": 1.0,
+        "implementation_feasibility": 1.0,
+        "test_coverage": 1.0,
+        "test_determinism": 1.0,
+        "regression_safety": 1.0,
+        "task_independence": 1.0,
+        "behavioral_uniqueness": 1.0,
+        "security_compliance": 1.0
+      },
+      "rejection_reasons": []
+    },
+    {
+      "task_id": "task-4-masked-prompt",
+      "total_score": 1.0,
+      "final_acceptance_status": true,
+      "criterion_scores": {
+        "feature_novelty": 1.0,
+        "task_clarity": 1.0,
+        "task_completeness": 1.0,
+        "implementation_feasibility": 1.0,
+        "test_coverage": 1.0,
+        "test_determinism": 1.0,
+        "regression_safety": 1.0,
+        "task_independence": 1.0,
+        "behavioral_uniqueness": 1.0,
+        "security_compliance": 1.0
+      },
+      "rejection_reasons": []
+    },
+    {
+      "task_id": "task-5-table-formatter",
+      "total_score": 1.0,
+      "final_acceptance_status": true,
+      "criterion_scores": {
+        "feature_novelty": 1.0,
+        "task_clarity": 1.0,
+        "task_completeness": 1.0,
+        "implementation_feasibility": 1.0,
+        "test_coverage": 1.0,
+        "test_determinism": 1.0,
+        "regression_safety": 1.0,
+        "task_independence": 1.0,
+        "behavioral_uniqueness": 1.0,
+        "security_compliance": 1.0
+      },
+      "rejection_reasons": []
+    }
+  ],
+  "validation_results": [
+    {
+      "task_id": "task-1-json-param-type",
+      "nop": {
+        "mode": "nop",
+        "passed": true,
+        "reward": 0.0,
+        "expected_reward": 0.0,
+        "feature_tests_failed_as_expected": true,
+        "returncode": 1,
+        "stdout_summary": "_file_reference - AttributeError: JSON\nFAILED tests/test_json_type.py::test_json_invalid_inline_syntax - AttributeEr...\nFAILED tests/test_json_type.py::test_json_missing_file_reference - AttributeE...\nFAILED tests/test_json_type.py::test_json_passthrough_object - AttributeError...\n7 failed in 0.17s\n",
+        "duration_seconds": 1.33
+      },
+      "oracle": {
+        "mode": "oracle",
+        "passed": true,
+        "reward": 1.0,
+        "expected_reward": 1.0,
+        "feature_tests_passed": true,
+        "regression_tests_passed": true,
+        "returncode": 0,
+        "stdout_summary": ".......                                                                  [100%]\n7 passed in 0.10s\n",
+        "duration_seconds": 1.568
+      },
+      "patch_length_lines": 57,
+      "timestamp": "2026-11-26T16:18:44.534743+00:00"
+    },
+    {
+      "task_id": "task-2-mutually-exclusive-options",
+      "nop": {
+        "mode": "nop",
+        "passed": true,
+        "reward": 0.0,
+        "expected_reward": 0.0,
+        "feature_tests_failed_as_expected": true,
+        "returncode": 1,
+        "stdout_summary": "tion_success\nFAILED tests/test_mutually_exclusive.py::test_mutually_exclusive_neither_provided_success\nFAILED tests/test_mutually_exclusive.py::test_mutually_exclusive_with_defaults_no_false_positive\nFAILED tests/test_mutually_exclusive.py::test_mutually_exclusive_triplet_conflict\n5 failed in 0.46s\n",
+        "duration_seconds": 1.789
+      },
+      "oracle": {
+        "mode": "oracle",
+        "passed": true,
+        "reward": 1.0,
+        "expected_reward": 1.0,
+        "feature_tests_passed": true,
+        "regression_tests_passed": true,
+        "returncode": 0,
+        "stdout_summary": ".....                                                                    [100%]\n5 passed in 0.04s\n",
+        "duration_seconds": 1.353
+      },
+      "patch_length_lines": 61,
+      "timestamp": "2026-11-26T16:18:52.910454+00:00"
+    },
+    {
+      "task_id": "task-3-command-aliases",
+      "nop": {
+        "mode": "nop",
+        "passed": true,
+        "reward": 0.0,
+        "expected_reward": 0.0,
+        "feature_tests_failed_as_expected": true,
+        "returncode": 1,
+        "stdout_summary": "test_invoke_command_via_multiple_aliases\nFAILED tests/test_command_aliases.py::test_canonical_name_in_context - TypeEr...\nFAILED tests/test_command_aliases.py::test_aliases_rendered_in_group_help - T...\nFAILED tests/test_command_aliases.py::test_alias_collision_with_command_raises\n5 failed in 1.04s\n",
+        "duration_seconds": 2.341
+      },
+      "oracle": {
+        "mode": "oracle",
+        "passed": true,
+        "reward": 1.0,
+        "expected_reward": 1.0,
+        "feature_tests_passed": true,
+        "regression_tests_passed": true,
+        "returncode": 0,
+        "stdout_summary": ".....                                                                    [100%]\n5 passed in 0.04s\n",
+        "duration_seconds": 1.438
+      },
+      "patch_length_lines": 96,
+      "timestamp": "2026-11-26T16:19:01.831661+00:00"
+    },
+    {
+      "task_id": "task-4-masked-prompt",
+      "nop": {
+        "mode": "nop",
+        "passed": true,
+        "reward": 0.0,
+        "expected_reward": 0.0,
+        "feature_tests_failed_as_expected": true,
+        "returncode": 1,
+        "stdout_summary": "rompt_with_mask_basic - assert 1 == 0\nFAILED tests/test_masked_prompt.py::test_prompt_with_mask_backspace_handling\nFAILED tests/test_masked_prompt.py::test_prompt_with_mask_and_default_value\nFAILED tests/test_masked_prompt.py::test_prompt_with_custom_mask_symbol - ass...\n4 failed, 1 passed in 0.12s\n",
+        "duration_seconds": 1.344
+      },
+      "oracle": {
+        "mode": "oracle",
+        "passed": true,
+        "reward": 1.0,
+        "expected_reward": 1.0,
+        "feature_tests_passed": true,
+        "regression_tests_passed": true,
+        "returncode": 0,
+        "stdout_summary": ".....                                                                    [100%]\n5 passed in 0.06s\n",
+        "duration_seconds": 1.281
+      },
+      "patch_length_lines": 72,
+      "timestamp": "2026-11-26T16:19:09.800344+00:00"
+    },
+    {
+      "task_id": "task-5-table-formatter",
+      "nop": {
+        "mode": "nop",
+        "passed": true,
+        "reward": 0.0,
+        "expected_reward": 0.0,
+        "feature_tests_failed_as_expected": true,
+        "returncode": 1,
+        "stdout_summary": "test_format_table_max_width_truncation\nFAILED tests/test_table_formatting.py::test_format_table_empty_rows - Attribu...\nFAILED tests/test_table_formatting.py::test_format_table_type_coercion - Attr...\nFAILED tests/test_table_formatting.py::test_echo_table_output_stream - Assert...\n6 failed in 0.17s\n",
+        "duration_seconds": 1.587
+      },
+      "oracle": {
+        "mode": "oracle",
+        "passed": true,
+        "reward": 1.0,
+        "expected_reward": 1.0,
+        "feature_tests_passed": true,
+        "regression_tests_passed": true,
+        "returncode": 0,
+        "stdout_summary": "......                                                                   [100%]\n6 passed in 0.05s\n",
+        "duration_seconds": 1.555
+      },
+      "patch_length_lines": 95,
+      "timestamp": "2026-11-26T16:19:19.345803+00:00"
+    }
+  ],
+  "harbor_packages": [
+    "output/task_packages/task-1-json-param-type",
+    "output/task_packages/task-2-mutually-exclusive-options",
+    "output/task_packages/task-3-command-aliases",
+    "output/task_packages/task-4-masked-prompt",
+    "output/task_packages/task-5-table-formatter"
+  ],
+  "known_limitations": [
+    "Network access is disabled in all Harbor tasks as required by the hackathon specification.",
+    "Container execution requires an active Docker daemon (Docker Desktop Linux engine). When running in environments where Docker daemon service is not started, native isolated worktree validation is performed and captured alongside Harbor CLI execution output."
+  ]
+}

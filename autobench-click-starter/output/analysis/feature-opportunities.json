@@ -1,0 +1,143 @@
+[
+  {
+    "feature_name": "json_param_type",
+    "subsystem": "types",
+    "behavior_axis": "type_conversion",
+    "problem_statement": "CLI options and arguments often take structured configuration payloads (e.g. JSON payloads or @file.json references). Currently developers must accept strings and manually run json.loads in command callbacks.",
+    "user_scenario": "A developer defines @click.option('--config', type=click.JSON) to accept inline JSON or @config.json and receive a parsed Python dict directly in the callback with structured validation errors.",
+    "proposed_behavior": "Introduce JSONParamType (exposed as click.JSON and click.types.JSONParamType). Parses JSON strings or @filepath references into Python objects; raises click.BadParameter with syntax line/column error on invalid JSON.",
+    "expected_api_changes": [
+      "click.JSON: JSONParamType instance",
+      "click.types.JSONParamType: new ParamType subclass"
+    ],
+    "relevant_source_files": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "relevant_existing_tests": [
+      "tests/test_types.py"
+    ],
+    "new_tests_required": [
+      "tests/test_json_type.py::test_json_valid_inline_object",
+      "tests/test_json_type.py::test_json_valid_inline_array",
+      "tests/test_json_type.py::test_json_from_file_reference",
+      "tests/test_json_type.py::test_json_invalid_syntax_error",
+      "tests/test_json_type.py::test_json_nonexistent_file_reference"
+    ],
+    "compatibility_considerations": "Pure addition to click.types and click namespace; no impact on existing types.",
+    "novelty_evidence": "Click 8.5.1 src/click/types.py contains no JSON parsing or JSON parameter type.",
+    "estimated_implementation_complexity": "Low-Medium"
+  },
+  {
+    "feature_name": "mutually_exclusive_options",
+    "subsystem": "options",
+    "behavior_axis": "option_validation",
+    "problem_statement": "CLI tools frequently have options that cannot be used together (e.g. --tcp vs --udp, --json vs --xml). Click currently provides no native mechanism, forcing boilerplate validation in every command callback.",
+    "user_scenario": "A developer specifies @click.option('--json', mutually_exclusive=['xml']) and @click.option('--xml', mutually_exclusive=['json']). If a user supplies both, Click raises BadOptionUsage automatically.",
+    "proposed_behavior": "Add mutually_exclusive parameter to click.Option and @click.option. During command parameter processing (handle_parse_result), verify if any mutually exclusive counterpart was also explicitly provided; raise BadOptionUsage with informative message.",
+    "expected_api_changes": [
+      "click.Option.__init__(..., mutually_exclusive: list[str] | None = None)",
+      "click.option(..., mutually_exclusive: list[str] | None = None)"
+    ],
+    "relevant_source_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "relevant_existing_tests": [
+      "tests/test_options.py"
+    ],
+    "new_tests_required": [
+      "tests/test_mutually_exclusive.py::test_mutually_exclusive_single_conflict",
+      "tests/test_mutually_exclusive.py::test_mutually_exclusive_allowed_independent",
+      "tests/test_mutually_exclusive.py::test_mutually_exclusive_multiple_conflicts",
+      "tests/test_mutually_exclusive.py::test_mutually_exclusive_default_value_ignored"
+    ],
+    "compatibility_considerations": "mutually_exclusive defaults to None/empty; existing options behave identically.",
+    "novelty_evidence": "Click 8.5.1 core.py and parser.py contain zero mutual exclusivity enforcement for options.",
+    "estimated_implementation_complexity": "Medium"
+  },
+  {
+    "feature_name": "command_aliases",
+    "subsystem": "commands",
+    "behavior_axis": "command_routing",
+    "problem_statement": "Complex CLIs (git, kubectl, docker) rely on command aliases (e.g. 'st' for 'status', 'co' for 'checkout'). Click groups only resolve commands via exact dictionary lookup on self.commands.",
+    "user_scenario": "A developer defines @cli.command(aliases=['st', 'stat']) def status(): ... A user typing 'mycli st' or 'mycli status' executes the same command, with help displaying '(aliases: st, stat)'.",
+    "proposed_behavior": "Add aliases attribute to click.Command, @click.command, and Group.add_command. Group.get_command resolves any alias to the primary command and records the canonical name in ctx.invoked_subcommand. Group help renders aliases alongside command descriptions.",
+    "expected_api_changes": [
+      "click.Command.__init__(..., aliases: list[str] | None = None)",
+      "click.command(..., aliases: list[str] | None = None)",
+      "click.Group.add_command(cmd, name=None, aliases=None)"
+    ],
+    "relevant_source_files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "relevant_existing_tests": [
+      "tests/test_commands.py"
+    ],
+    "new_tests_required": [
+      "tests/test_command_aliases.py::test_command_alias_execution",
+      "tests/test_command_aliases.py::test_command_multiple_aliases",
+      "tests/test_command_aliases.py::test_command_alias_in_help_text",
+      "tests/test_command_aliases.py::test_command_alias_duplicate_conflict"
+    ],
+    "compatibility_considerations": "aliases defaults to None; canonical command lookup and dispatch remain unchanged.",
+    "novelty_evidence": "Click 8.5.1 core.py has no alias lookup mechanism in Group.get_command or Command.",
+    "estimated_implementation_complexity": "Medium"
+  },
+  {
+    "feature_name": "masked_input_prompt",
+    "subsystem": "termui",
+    "behavior_axis": "terminal_interaction",
+    "problem_statement": "When prompt(hide_input=True) is used for passwords, standard getpass displays no characters at all, giving the user no visual feedback that keystrokes are registered.",
+    "user_scenario": "A security tool requests an API key with click.prompt('API Token', hide_input=True, mask='*'). As the user types, asterisks appear, backspace removes an asterisk, and Enter returns the plain text.",
+    "proposed_behavior": "Add mask parameter to click.prompt (and termui implementation). When mask is provided and stdin is a TTY, read characters raw and echo mask; on backspace erase character; on Enter return collected input.",
+    "expected_api_changes": [
+      "click.prompt(..., mask: str | None = None)"
+    ],
+    "relevant_source_files": [
+      "src/click/termui.py",
+      "src/click/_termui_impl.py"
+    ],
+    "relevant_existing_tests": [
+      "tests/test_termui.py"
+    ],
+    "new_tests_required": [
+      "tests/test_masked_prompt.py::test_prompt_with_mask_character",
+      "tests/test_masked_prompt.py::test_prompt_mask_with_backspace",
+      "tests/test_masked_prompt.py::test_prompt_mask_non_tty_fallback"
+    ],
+    "compatibility_considerations": "mask defaults to None, preserving standard getpass behavior when omitted.",
+    "novelty_evidence": "Click 8.5.1 termui.py only has _mask_hidden_input for error messages; prompt() has no mask parameter.",
+    "estimated_implementation_complexity": "Medium"
+  },
+  {
+    "feature_name": "table_formatter",
+    "subsystem": "formatting",
+    "behavior_axis": "help_and_formatting",
+    "problem_statement": "CLI applications constantly need to format tabular data (lists of users, servers, jobs) with column alignment and headers, but Click only provides 2-column definition lists (write_dl).",
+    "user_scenario": "A developer formats data with click.format_table(headers=['ID', 'Name', 'Status'], rows=[['1', 'Alpha', 'Running'], ['2', 'Beta', 'Stopped']]) and outputs a clean ASCII table.",
+    "proposed_behavior": "Implement format_table in formatting.py and echo_table in termui.py. Computes maximum column widths, pads cells, adds header divider, handles optional column truncation, and produces clean tabular strings.",
+    "expected_api_changes": [
+      "click.formatting.format_table(headers, rows, max_width=None)",
+      "click.echo_table(headers, rows, file=None)"
+    ],
+    "relevant_source_files": [
+      "src/click/formatting.py",
+      "src/click/termui.py",
+      "src/click/__init__.py"
+    ],
+    "relevant_existing_tests": [
+      "tests/test_formatting.py"
+    ],
+    "new_tests_required": [
+      "tests/test_table_formatting.py::test_table_simple_headers_and_rows",
+      "tests/test_table_formatting.py::test_table_variable_column_lengths",
+      "tests/test_table_formatting.py::test_table_empty_rows",
+      "tests/test_table_formatting.py::test_echo_table_to_stream"
+    ],
+    "compatibility_considerations": "Pure addition to formatting and termui; does not modify existing write_dl or wrap_text.",
+    "novelty_evidence": "Click 8.5.1 formatting.py only has measure_table for 2-element tuples in write_dl, with no multi-column table formatter.",
+    "estimated_implementation_complexity": "Low-Medium"
+  }
+]

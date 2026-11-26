@@ -1,0 +1,72 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index 99ba7f9..d3e712e 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -968,3 +968,39 @@ else:
+ 
+             _translate_ch_to_exc(ch)
+             return ch
++
++
++def prompt_masked(prompt: str, mask: str = "*") -> str:
++    import sys
++    echo(prompt, nl=False)
++    sys.stdout.flush()
++
++    if not sys.stdin.isatty():
++        line = sys.stdin.readline()
++        if not line:
++            return ""
++        return line.rstrip(chr(13) + chr(10))
++
++    buf: list[str] = []
++    try:
++        while True:
++            ch = getchar(echo=False)
++            if ch in (chr(13), chr(10)):
++                echo("")
++                break
++            elif ch in (chr(8), chr(127)):
++                if buf:
++                    buf.pop()
++                    sys.stdout.write(chr(8) + " " + chr(8))
++                    sys.stdout.flush()
++            elif ch == chr(3):
++                raise KeyboardInterrupt()
++            else:
++                buf.append(ch)
++                sys.stdout.write(mask)
++                sys.stdout.flush()
++    except Exception:
++        line = sys.stdin.readline()
++        return line.rstrip(chr(13) + chr(10))
++
++    return "".join(buf)
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..75a0d8e 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -147,6 +147,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    mask: str | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +163,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    mask: str | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +178,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    mask: str | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.

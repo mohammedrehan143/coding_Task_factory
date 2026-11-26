@@ -1,0 +1,66 @@
+{
+  "repository_name": "pallets/click",
+  "repository_url": "https://github.com/pallets/click.git",
+  "version_tag": "8.5.1",
+  "expected_commit_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "actual_commit_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "python_version": "3.13.3",
+  "dependency_installation_status": "success",
+  "test_command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q"
+  ],
+  "test_result": "passed",
+  "test_count": {
+    "passed": 2350,
+    "failed": 0,
+    "skipped": 108,
+    "xfailed": 1,
+    "xpassed": 0,
+    "deselected": 31000,
+    "total": 2459
+  },
+  "failure_details": [],
+  "timestamp": "2026-11-26T16:18:32.935091+00:00",
+  "passed": true,
+  "install_results": [
+    {
+      "command": [
+        "D:\\agy\\coding_Task_factory\\autobench-click-starter\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "flit_core>=3.11,<4",
+        "pytest"
+      ],
+      "returncode": 0,
+      "duration_seconds": 1.069
+    },
+    {
+      "command": [
+        "D:\\agy\\coding_Task_factory\\autobench-click-starter\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "--no-build-isolation",
+        "-e",
+        "."
+      ],
+      "returncode": 0,
+      "duration_seconds": 2.382
+    }
+  ],
+  "test_result_details": {
+    "command": [
+      "D:\\agy\\coding_Task_factory\\autobench-click-starter\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "returncode": 0,
+    "duration_seconds": 7.285,
+    "stdout_summary": "............................. [ 87%]\n........................................................................ [ 90%]\n........................................................................ [ 93%]\n........................................................................ [ 96%]\n........................................................................ [ 99%]\n...........                                                              [100%]\n2350 passed, 108 skipped, 31000 deselected, 1 xfailed in 5.74s\n"
+  }
+}

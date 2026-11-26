@@ -1,0 +1,54 @@
+{
+  "task_id": "task-2-mutually-exclusive-options",
+  "title": "Add mutually exclusive options validation constraint",
+  "subsystem": "options",
+  "behavior_axis": "option_validation",
+  "problem_statement": "In command-line tools, certain options cannot logically be used together (e.g., --verbose vs --quiet, --json vs --plain, --tcp vs --udp). Click currently offers no native declarative option mutual exclusivity, forcing developers to write repetitive manual conditional checks inside every command body.",
+  "user_scenario": "A developer writes: @click.option('--tcp', is_flag=True, mutually_exclusive=['udp']) and @click.option('--udp', is_flag=True, mutually_exclusive=['tcp']). When a user runs the CLI with both '--tcp --udp', Click automatically aborts with a clean BadOptionUsage error informing the user of the conflict.",
+  "requirements": [
+    "Add 'mutually_exclusive' parameter (list[str] | tuple[str, ...] | None) to click.Option.__init__.",
+    "Expose 'mutually_exclusive' parameter on the @click.option decorator.",
+    "In Option.handle_parse_result, if an option is provided by the user, verify whether any option listed in mutually_exclusive was also provided in opts.",
+    "Raise click.BadOptionUsage when two mutually exclusive options are supplied together.",
+    "The error message must clearly identify the conflicting options.",
+    "Default values for options must not trigger a mutual exclusivity conflict if the option was not explicitly passed on the CLI."
+  ],
+  "non_goals": [
+    "Do not implement complex boolean expression trees (e.g. (A and B) or C).",
+    "Do not modify how Arguments are parsed."
+  ],
+  "acceptance_criteria": [
+    "@click.option(..., mutually_exclusive=[...]) is supported without errors.",
+    "Specifying two mutually exclusive options on the CLI raises BadOptionUsage (exit code 2).",
+    "Specifying only one of the mutually exclusive options passes and executes the command.",
+    "Specifying neither option passes and executes the command.",
+    "Default option values do not trigger false conflicts.",
+    "All existing option tests pass without regressions."
+  ],
+  "edge_cases": [
+    "Option matching works whether referenced by parameter name ('tcp') or flag name ('--tcp').",
+    "Multiple options mutually exclusive in a group (e.g. A exclusive with B and C).",
+    "Multiple values with multiple=True."
+  ],
+  "relevant_source_files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "relevant_existing_tests": [
+    "tests/test_options.py"
+  ],
+  "fail_to_pass_tests": [
+    "tests/test_mutually_exclusive.py::test_mutually_exclusive_conflict_raises",
+    "tests/test_mutually_exclusive.py::test_mutually_exclusive_single_option_success",
+    "tests/test_mutually_exclusive.py::test_mutually_exclusive_neither_provided_success",
+    "tests/test_mutually_exclusive.py::test_mutually_exclusive_with_defaults_no_false_positive",
+    "tests/test_mutually_exclusive.py::test_mutually_exclusive_triplet_conflict"
+  ],
+  "pass_to_pass_tests": [
+    "tests/test_options.py::test_basic_options",
+    "tests/test_options.py::test_counting",
+    "tests/test_options.py::test_multiple_options"
+  ],
+  "novelty_evidence": "Click 8.5.1 core.py and parser.py contain zero mutual exclusivity enforcement for options.",
+  "difficulty": "medium"
+}

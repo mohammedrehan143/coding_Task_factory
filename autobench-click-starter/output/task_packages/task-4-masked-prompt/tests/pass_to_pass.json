@@ -1,0 +1,4 @@
+[
+  "tests/test_termui.py::test_prompt",
+  "tests/test_termui.py::test_confirm"
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "task_id": "task-1-json-param-type",
+    "nop": {
+      "mode": "nop",
+      "passed": true,
+      "reward": 0.0,
+      "expected_reward": 0.0,
+      "feature_tests_failed_as_expected": true,
+      "returncode": 1,
+      "stdout_summary": "_file_reference - AttributeError: JSON\nFAILED tests/test_json_type.py::test_json_invalid_inline_syntax - AttributeEr...\nFAILED tests/test_json_type.py::test_json_missing_file_reference - AttributeE...\nFAILED tests/test_json_type.py::test_json_passthrough_object - AttributeError...\n7 failed in 0.17s\n",
+      "duration_seconds": 1.33
+    },
+    "oracle": {
+      "mode": "oracle",
+      "passed": true,
+      "reward": 1.0,
+      "expected_reward": 1.0,
+      "feature_tests_passed": true,
+      "regression_tests_passed": true,
+      "returncode": 0,
+      "stdout_summary": ".......                                                                  [100%]\n7 passed in 0.10s\n",
+      "duration_seconds": 1.568
+    },
+    "patch_length_lines": 57,
+    "timestamp": "2026-11-26T16:18:44.534743+00:00"
+  },
+  {
+    "task_id": "task-2-mutually-exclusive-options",
+    "nop": {
+      "mode": "nop",
+      "passed": true,
+      "reward": 0.0,
+      "expected_reward": 0.0,
+      "feature_tests_failed_as_expected": true,
+      "returncode": 1,
+      "stdout_summary": "tion_success\nFAILED tests/test_mutually_exclusive.py::test_mutually_exclusive_neither_provided_success\nFAILED tests/test_mutually_exclusive.py::test_mutually_exclusive_with_defaults_no_false_positive\nFAILED tests/test_mutually_exclusive.py::test_mutually_exclusive_triplet_conflict\n5 failed in 0.46s\n",
+      "duration_seconds": 1.789
+    },
+    "oracle": {
+      "mode": "oracle",
+      "passed": true,
+      "reward": 1.0,
+      "expected_reward": 1.0,
+      "feature_tests_passed": true,
+      "regression_tests_passed": true,
+      "returncode": 0,
+      "stdout_summary": ".....                                                                    [100%]\n5 passed in 0.04s\n",
+      "duration_seconds": 1.353
+    },
+    "patch_length_lines": 61,
+    "timestamp": "2026-11-26T16:18:52.910454+00:00"
+  },
+  {
+    "task_id": "task-3-command-aliases",
+    "nop": {
+      "mode": "nop",
+      "passed": true,
+      "reward": 0.0,
+      "expected_reward": 0.0,
+      "feature_tests_failed_as_expected": true,
+      "returncode": 1,
+      "stdout_summary": "test_invoke_command_via_multiple_aliases\nFAILED tests/test_command_aliases.py::test_canonical_name_in_context - TypeEr...\nFAILED tests/test_command_aliases.py::test_aliases_rendered_in_group_help - T...\nFAILED tests/test_command_aliases.py::test_alias_collision_with_command_raises\n5 failed in 1.04s\n",
+      "duration_seconds": 2.341
+    },
+    "oracle": {
+      "mode": "oracle",
+      "passed": true,
+      "reward": 1.0,
+      "expected_reward": 1.0,
+      "feature_tests_passed": true,
+      "regression_tests_passed": true,
+      "returncode": 0,
+      "stdout_summary": ".....                                                                    [100%]\n5 passed in 0.04s\n",
+      "duration_seconds": 1.438
+    },
+    "patch_length_lines": 96,
+    "timestamp": "2026-11-26T16:19:01.831661+00:00"
+  },
+  {
+    "task_id": "task-4-masked-prompt",
+    "nop": {
+      "mode": "nop",
+      "passed": true,
+      "reward": 0.0,
+      "expected_reward": 0.0,
+      "feature_tests_failed_as_expected": true,
+      "returncode": 1,
+      "stdout_summary": "rompt_with_mask_basic - assert 1 == 0\nFAILED tests/test_masked_prompt.py::test_prompt_with_mask_backspace_handling\nFAILED tests/test_masked_prompt.py::test_prompt_with_mask_and_default_value\nFAILED tests/test_masked_prompt.py::test_prompt_with_custom_mask_symbol - ass...\n4 failed, 1 passed in 0.12s\n",
+      "duration_seconds": 1.344
+    },
+    "oracle": {
+      "mode": "oracle",
+      "passed": true,
+      "reward": 1.0,
+      "expected_reward": 1.0,
+      "feature_tests_passed": true,
+      "regression_tests_passed": true,
+      "returncode": 0,
+      "stdout_summary": ".....                                                                    [100%]\n5 passed in 0.06s\n",
+      "duration_seconds": 1.281
+    },
+    "patch_length_lines": 72,
+    "timestamp": "2026-11-26T16:19:09.800344+00:00"
+  },
+  {
+    "task_id": "task-5-table-formatter",
+    "nop": {
+      "mode": "nop",
+      "passed": true,
+      "reward": 0.0,
+      "expected_reward": 0.0,
+      "feature_tests_failed_as_expected": true,
+      "returncode": 1,
+      "stdout_summary": "test_format_table_max_width_truncation\nFAILED tests/test_table_formatting.py::test_format_table_empty_rows - Attribu...\nFAILED tests/test_table_formatting.py::test_format_table_type_coercion - Attr...\nFAILED tests/test_table_formatting.py::test_echo_table_output_stream - Assert...\n6 failed in 0.17s\n",
+      "duration_seconds": 1.587
+    },
+    "oracle": {
+      "mode": "oracle",
+      "passed": true,
+      "reward": 1.0,
+      "expected_reward": 1.0,
+      "feature_tests_passed": true,
+      "regression_tests_passed": true,
+      "returncode": 0,
+      "stdout_summary": "......                                                                   [100%]\n6 passed in 0.05s\n",
+      "duration_seconds": 1.555
+    },
+    "patch_length_lines": 95,
+    "timestamp": "2026-11-26T16:19:19.345803+00:00"
+  }
+]

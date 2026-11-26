@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "innodata/task-5-table-formatter"
+version = "1.0.0"
+description = "Add tabular data formatting utility for CLI output"
+authors = [{name = "Innodata AI Benchmark Team", email = "benchmark@innodata.com"}]
+keywords = ["click", "cli", "python", "pytest", "formatting"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

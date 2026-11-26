@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: autobench-factory
+Version: 0.1.0
+Summary: Reusable feature-task factory for Harbor coding benchmarks
+Requires-Python: >=3.10
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

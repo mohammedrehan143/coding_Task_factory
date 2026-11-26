@@ -1,0 +1,53 @@
+{
+  "task_id": "task-4-masked-prompt",
+  "title": "Add visual mask character feedback for interactive password prompts",
+  "subsystem": "termui",
+  "behavior_axis": "terminal_interaction",
+  "problem_statement": "When using click.prompt(hide_input=True) for password entry, standard getpass completely suppresses terminal output. Users receive zero feedback that their keystrokes are registering, causing confusion and repeated typos in interactive CLIs.",
+  "user_scenario": "A security CLI asks for a token: token = click.prompt('Enter token', hide_input=True, mask='*') As the user types, each keypress prints '*', pressing backspace erases an asterisk, and pressing Enter submits the value.",
+  "requirements": [
+    "Add 'mask' parameter (str | None = None) to click.prompt in src/click/termui.py.",
+    "When hide_input=True and mask is provided (non-empty string):",
+    "If interactive and stdin is a TTY, read character-by-character and echo the mask string for each character typed.",
+    "Support backspace character deletion, removing the last entered character from buffer and terminal.",
+    "Support Enter (\\r or \\n) to finalize and return the plain text input string.",
+    "When run in non-interactive/CliRunner testing environments, collect input cleanly and return the string.",
+    "If mask is None, preserve existing standard hide_input behavior (getpass)."
+  ],
+  "non_goals": [
+    "Do not change non-hidden prompts (hide_input=False).",
+    "Do not alter prompt confirmation (confirm=True) logic other than passing mask."
+  ],
+  "acceptance_criteria": [
+    "click.prompt(..., hide_input=True, mask='*') accepts the mask parameter.",
+    "Typing characters returns the full entered string.",
+    "Backspace removes the previously entered character from the result.",
+    "Default values work with masked prompts.",
+    "Existing prompt and termui tests pass without regressions."
+  ],
+  "edge_cases": [
+    "mask='*' vs mask='\u2022'.",
+    "Pressing Enter immediately on an empty prompt returns default or raises prompt error.",
+    "Backspace on an empty buffer does not crash or underflow."
+  ],
+  "relevant_source_files": [
+    "src/click/termui.py",
+    "src/click/_termui_impl.py"
+  ],
+  "relevant_existing_tests": [
+    "tests/test_termui.py"
+  ],
+  "fail_to_pass_tests": [
+    "tests/test_masked_prompt.py::test_prompt_with_mask_basic",
+    "tests/test_masked_prompt.py::test_prompt_with_mask_backspace_handling",
+    "tests/test_masked_prompt.py::test_prompt_with_mask_and_default_value",
+    "tests/test_masked_prompt.py::test_prompt_with_custom_mask_symbol",
+    "tests/test_masked_prompt.py::test_prompt_unmasked_behavior_preserved"
+  ],
+  "pass_to_pass_tests": [
+    "tests/test_termui.py::test_prompt",
+    "tests/test_termui.py::test_confirm"
+  ],
+  "novelty_evidence": "Click 8.5.1 termui.py prompt() has no mask parameter and only delegates hide_input to getpass.",
+  "difficulty": "medium"
+}
